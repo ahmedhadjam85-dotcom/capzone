@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>لوحة التحكم | CapZone</title>
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#0b0b0b">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/order.css">
+  <link rel="stylesheet" href="css/admin.css">
+</head>
+<body>
+<header class="site-header">
+  <a href="index.html" class="brand">Cap<span>Zone</span> <small class="tag">لوحة التحكم</small></a>
+  <div class="head-actions">
+    <a href="index.html" class="back-link">عرض المتجر</a>
+    <button id="logoutBtn" class="btn btn-ghost" type="button">خروج</button>
+  </div>
+</header>
+
+<main class="admin-page">
+  <div class="admin-top">
+    <div><h1 class="section-title">المنتجات</h1><p id="stats" class="muted"></p></div>
+    <button id="addBtn" class="btn btn-red" type="button">+ منتج جديد</button>
+  </div>
+
+  <div id="notice" class="notice" hidden></div>
+  <div id="list" class="admin-list" aria-live="polite"></div>
+</main>
+
+<dialog id="productDialog" class="dialog">
+  <form id="productForm" class="order-form" novalidate>
+    <h2 id="dialogTitle" class="form-title">منتج جديد</h2>
+
+    <label>اسم المنتج <input type="text" name="name" required maxlength="120"></label>
+
+    <div class="row">
+      <label>التصنيف
+        <select name="category" required>
+          <option value="hats">قبعات</option>
+          <option value="perfumes">عطور</option>
+        </select>
+      </label>
+      <label>السعر (دج) <input type="number" name="price" required min="0" step="1" inputmode="numeric"></label>
+    </div>
+
+    <label>الوصف <textarea name="description" rows="3" maxlength="400"></textarea></label>
+
+    <div class="img-field">
+      <img id="imgPreview" alt="معاينة الصورة">
+      <div>
+        <label class="btn btn-ghost file-btn">اختيار صورة
+          <input type="file" id="imageInput" accept="image/png,image/jpeg,image/webp" hidden>
+        </label>
+        <p class="muted small">تُضغط الصورة تلقائياً قبل الرفع.</p>
+      </div>
+    </div>
+
+    <label class="check">
+      <input type="checkbox" name="is_available" checked>
+      <span>متوفر (يظهر في المتجر)</span>
+    </label>
+
+    <p id="dialogError" class="form-error" role="alert"></p>
+    <div class="dialog-actions">
+      <button type="submit" id="saveBtn" class="btn btn-red">حفظ</button>
+      <button type="button" id="cancelBtn" class="btn btn-ghost">إلغاء</button>
+    </div>
+  </form>
+</dialog>
+<script type="module" src="js/admin.js"></script>
+</body>
+</html>

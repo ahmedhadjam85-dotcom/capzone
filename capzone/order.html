@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>طلبي | CapZone</title>
+  <meta name="theme-color" content="#0b0b0b">
+  <meta name="robots" content="noindex">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/animations.css">
+  <link rel="stylesheet" href="css/order.css">
+</head>
+<body>
+<header class="site-header">
+  <a href="index.html" class="brand">Cap<span>Zone</span></a>
+  <a href="index.html" class="back-link">← رجوع للمتجر</a>
+</header>
+
+<main class="order-page">
+  <h1 class="section-title">طلبي</h1>
+  <section id="itemsBox" class="items-box" aria-live="polite"></section>
+
+  <form id="orderForm" class="order-form" novalidate>
+    <h2 class="form-title">معلوماتك</h2>
+
+    <div class="row">
+      <label>الاسم <input type="text" name="firstName" required autocomplete="given-name" maxlength="40"></label>
+      <label>اللقب <input type="text" name="lastName" required autocomplete="family-name" maxlength="40"></label>
+    </div>
+
+    <label>رقم الهاتف
+      <input type="tel" name="phone" required inputmode="tel" placeholder="05xxxxxxxx" autocomplete="tel" maxlength="15">
+    </label>
+
+    <div class="row">
+      <label>الولاية <select name="wilaya" required><option value="">اختر الولاية</option></select></label>
+      <label>البلدية <input type="text" name="commune" required maxlength="60"></label>
+    </div>
+
+    <label>العنوان <input type="text" name="address" required autocomplete="street-address" maxlength="160"></label>
+    <label>ملاحظات (اختياري) <textarea name="notes" rows="3" maxlength="300"></textarea></label>
+
+    <input type="text" name="website" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
+
+    <p id="formError" class="form-error" role="alert"></p>
+    <button type="submit" id="submitBtn" class="btn btn-red btn-block">تأكيد الطلب</button>
+    <p class="pay-note">الدفع عند الاستلام · سيتم فتح واتساب لإرسال طلبك</p>
+  </form>
+</main>
+<script type="module" src="js/order.js"></script>
+</body>
+</html>
