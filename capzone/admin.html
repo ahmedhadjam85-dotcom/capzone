@@ -11,6 +11,78 @@
   <link rel="stylesheet" href="css/components.css">
   <link rel="stylesheet" href="css/order.css">
   <link rel="stylesheet" href="css/admin.css">
+  <style>
+    /* تنسيق النافذة مكتوب هنا مباشرة، باش يخدم مهما كان حال admin.css */
+    #productDialog {
+      display: none !important;
+      position: fixed !important;
+      inset: 0 !important;
+      z-index: 9999 !important;
+      background: rgba(0,0,0,.8) !important;
+      align-items: center !important;
+      justify-content: center !important;
+      padding: 20px !important;
+      overflow-y: auto !important;
+    }
+    #productDialog.open {
+      display: flex !important;
+    }
+    #productDialog .dialog {
+      margin: auto !important;
+      width: min(520px, 94vw) !important;
+      background: #161616 !important;
+      color: #ffffff !important;
+      border: 1px solid #333 !important;
+      border-radius: 20px !important;
+      padding: 22px !important;
+      max-height: 90vh !important;
+      overflow-y: auto !important;
+    }
+    #productDialog .dialog label {
+      display: flex !important;
+      flex-direction: column !important;
+      gap: 6px !important;
+      font-size: .9rem !important;
+      color: #9a9a9a !important;
+      margin-bottom: 14px !important;
+    }
+    #productDialog .dialog input:not([type="checkbox"]),
+    #productDialog .dialog textarea,
+    #productDialog .dialog select {
+      background: #1d1d1d !important;
+      border: 1px solid #333 !important;
+      color: #ffffff !important;
+      border-radius: 12px !important;
+      padding: 12px !important;
+      width: 100% !important;
+    }
+    #productDialog .row {
+      display: grid !important;
+      grid-template-columns: 1fr 1fr !important;
+      gap: 12px !important;
+    }
+    #productDialog .img-field {
+      display: flex !important;
+      gap: 14px !important;
+      align-items: center !important;
+      margin-bottom: 14px !important;
+    }
+    #productDialog .img-field img {
+      width: 90px !important;
+      height: 90px !important;
+      border-radius: 12px !important;
+      object-fit: cover !important;
+      background: #111 !important;
+    }
+    #productDialog .dialog-actions {
+      display: flex !important;
+      gap: 10px !important;
+      margin-top: 10px !important;
+    }
+    #productDialog .dialog-actions .btn {
+      flex: 1 !important;
+    }
+  </style>
 </head>
 <body>
 <header class="site-header">
@@ -31,8 +103,8 @@
   <div id="list" class="admin-list" aria-live="polite"></div>
 </main>
 
-<div id="productDialog" class="dialog-overlay">
-  <form id="productForm" class="order-form dialog" novalidate>
+<div id="productDialog">
+  <form id="productForm" class="dialog" novalidate>
     <h2 id="dialogTitle" class="form-title">منتج جديد</h2>
 
     <label>اسم المنتج
@@ -65,8 +137,8 @@
       </div>
     </div>
 
-    <label class="check">
-      <input type="checkbox" name="is_available" checked>
+    <label class="check" style="flex-direction:row;align-items:center;gap:10px;color:#fff;">
+      <input type="checkbox" name="is_available" checked style="width:18px;height:18px;">
       <span>متوفر (يظهر في المتجر)</span>
     </label>
 
