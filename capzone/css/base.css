@@ -6,7 +6,7 @@
   --red-dark: #b30500;
   --white: #ffffff;
   --muted: #9a9a9a;
-  --radius: 16px;
+  --radius: 14px;
 }
 * { box-sizing: border-box; margin: 0; padding: 0; }
 html { scroll-behavior: smooth; scroll-padding-top: 70px; }
@@ -26,21 +26,23 @@ button, input, select, textarea { font: inherit; color: inherit; }
 }
 .skip-link:focus { top: 10px; }
 
-.section { max-width: 1100px; margin: 0 auto; padding: 56px 18px; }
-.section-title { font-size: 1.8rem; margin-bottom: 28px; position: relative; display: inline-block; }
+.section { max-width: 1100px; margin: 0 auto; padding: 48px 16px; }
+.section-title { font-size: 1.6rem; margin-bottom: 20px; position: relative; display: inline-block; }
 .section-title::after {
   content: ""; display: block; height: 4px; width: 60%;
   background: var(--red); margin-top: 6px; border-radius: 4px;
 }
-.about-text { color: var(--muted); max-width: 640px; font-size: 1.05rem; }
+.about-text { color: var(--muted); max-width: 640px; font-size: 1rem; }
 .muted { color: var(--muted); }
-.small { font-size: .82rem; }
+.small { font-size: .8rem; }
 
-.grid { display: grid; gap: 18px; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); }
-.empty-msg { color: var(--muted); grid-column: 1 / -1; padding: 20px 0; }
-
-.skeleton { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; }
-.skeleton .sk-img { aspect-ratio: 1; background: linear-gradient(90deg,#161616 25%,#222 50%,#161616 75%); background-size: 200% 100%; animation: shimmer 1.3s infinite; }
-.skeleton .sk-line { height: 14px; margin: 14px; border-radius: 6px; background: #1f1f1f; }
-.skeleton .sk-line.short { width: 40%; }
-@keyframes shimmer { to { background-position: -200% 0; } }
+/* شبكة بطاقات أصغر، تجي أكثر من بطاقة بجنب بعضها حتى على الهاتف */
+.grid {
+  display: grid;
+  gap: 10px;
+  grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+}
+@media (max-width: 400px) {
+  .grid { grid-template-columns: repeat(2, 1fr); }
+}
+.empty-msg { color: var(--muted); grid-column: 1 / -1; padding: 16px 0; }
