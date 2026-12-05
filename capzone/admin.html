@@ -31,11 +31,13 @@
   <div id="list" class="admin-list" aria-live="polite"></div>
 </main>
 
-<dialog id="productDialog" class="dialog">
-  <form id="productForm" class="order-form" novalidate>
+<div id="productDialog" class="dialog-overlay">
+  <form id="productForm" class="order-form dialog" novalidate>
     <h2 id="dialogTitle" class="form-title">منتج جديد</h2>
 
-    <label>اسم المنتج <input type="text" name="name" required maxlength="120"></label>
+    <label>اسم المنتج
+      <input type="text" name="name" required maxlength="120">
+    </label>
 
     <div class="row">
       <label>التصنيف
@@ -44,10 +46,14 @@
           <option value="perfumes">عطور</option>
         </select>
       </label>
-      <label>السعر (دج) <input type="number" name="price" required min="0" step="1" inputmode="numeric"></label>
+      <label>السعر (دج)
+        <input type="number" name="price" required min="0" step="1" inputmode="numeric">
+      </label>
     </div>
 
-    <label>الوصف <textarea name="description" rows="3" maxlength="400"></textarea></label>
+    <label>الوصف
+      <textarea name="description" rows="3" maxlength="400"></textarea>
+    </label>
 
     <div class="img-field">
       <img id="imgPreview" alt="معاينة الصورة">
@@ -70,7 +76,8 @@
       <button type="button" id="cancelBtn" class="btn btn-ghost">إلغاء</button>
     </div>
   </form>
-</dialog>
+</div>
+
 <script type="module" src="js/admin.js"></script>
 </body>
 </html>
