@@ -104,7 +104,11 @@ function openDialog(product = null) {
   } else {
     imgPreview.src = placeholderFor(form.elements.category.value);
   }
-  dialog.showModal();
+  dialog.classList.add("open");
+}
+
+function closeDialog() {
+  dialog.classList.remove("open");
 }
 
 form.elements.category.addEventListener("change", () => {
@@ -164,7 +168,7 @@ form.addEventListener("submit", async (e) => {
     }
 
     await removeImage(oldPath); // نحذف الصورة القديمة بعد نجاح الحفظ
-    dialog.close();
+    closeDialog();
     showToast(editing ? "تم حفظ التعديل ✓" : "تمت إضافة المنتج ✓");
     await load();
   } catch (err) {
@@ -175,8 +179,8 @@ form.addEventListener("submit", async (e) => {
   }
 });
 
-document.getElementById("cancelBtn").addEventListener("click", () => dialog.close());
-dialog.addEventListener("click", (e) => { if (e.target === dialog) dialog.close(); });
+document.getElementById("cancelBtn").addEventListener("click", closeDialog);
+dialog.addEventListener("click", (e) => { if (e.target === dialog) closeDialog(); });
 document.getElementById("addBtn").addEventListener("click", () => openDialog());
 document.getElementById("logoutBtn").addEventListener("click", signOut);
 
