@@ -19,7 +19,7 @@
     <h1 class="form-title">دخول صاحب المحل</h1>
 
     <label>البريد الإلكتروني
-      <input type="email" name="aribboualm5@gmail.com" required autocomplete="username">
+      <input type="email" name="aribboualem5@gmail.com" required autocomplete="username">
     </label>
     <label>كلمة المرور
       <input type="password" name="JTDgCZ0YMb2ed5" required autocomplete="current-password">
@@ -31,10 +31,6 @@
   </form>
 </main>
 
-<script>
-  document.getElementById("loginError").textContent = "جافاسكريبت العادي شغال ✓ ... جاري تحميل الوحدة...";
-</script>
-
 <script type="module">
   const errEl = document.getElementById("loginError");
   const btn = document.getElementById("loginBtn");
@@ -45,7 +41,7 @@
     errEl.textContent = msg;
   }
 
-  show("الوحدة (module) شغالة ✓ ... جاري تحميل مكتبة Supabase...");
+  show("جاري تحميل مكتبة Supabase...");
 
   const SUPABASE_URL = "https://qucsrkuoettilxljujgb.supabase.co";
   const SUPABASE_KEY = "sb_publishable_H8j2MtZqqN7EijWdnv8Scg_i3xKRbsp";
@@ -62,7 +58,7 @@
 
   form.addEventListener("submit", async (e) => {
     e.preventDefault();
-    show("تم الضغط على الزر ✓ ... جاري التحقق من البيانات...");
+    show("تم الضغط على الزر ✓ ... جاري إرسال الطلب (مهلة 8 ثواني)...");
 
     const email = form.elements.email.value.trim();
     const password = form.elements.password.value;
@@ -72,16 +68,23 @@
 
     btn.disabled = true;
     btn.textContent = "جاري الدخول...";
-    show("جاري الاتصال بـ Supabase...");
+
+    const timeoutPromise = new Promise((_, reject) =>
+      setTimeout(() => reject(new Error("انتهت المهلة 8 ثواني بلا جواب من Supabase. الاتصال محجوب أو بطيء جداً.")), 8000)
+    );
 
     try {
-      const { data, error } = await sb.auth.signInWithPassword({ email, password });
+      const result = await Promise.race([
+        sb.auth.signInWithPassword({ email, password }),
+        timeoutPromise,
+      ]);
+      const { data, error } = result;
       if (error) throw error;
       show("نجح تسجيل الدخول ✓ الجلسة: " + (data.session ? "موجودة" : "غير موجودة") + " ... جاري التحويل...");
       await new Promise((r) => setTimeout(r, 1500));
       window.location.replace("admin.html");
     } catch (error) {
-      show("فشل الاتصال بـ Supabase: " + (error?.message || JSON.stringify(error)), true);
+      show("فشل: " + (error?.message || JSON.stringify(error)), true);
       btn.disabled = false;
       btn.textContent = "تسجيل الدخول";
     }
