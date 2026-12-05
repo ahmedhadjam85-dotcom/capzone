@@ -11,7 +11,11 @@ const btn = document.getElementById("loginBtn");
     btn.disabled = true;
     return;
   }
-  if (await getSession()) window.location.replace("admin.html");
+  try {
+    if (await getSession()) window.location.replace("admin.html");
+  } catch (e) {
+    console.error("getSession error:", e);
+  }
 })();
 
 form.addEventListener("submit", async (e) => {
@@ -26,8 +30,9 @@ form.addEventListener("submit", async (e) => {
   try {
     await signIn(email, password);
     window.location.replace("admin.html");
-  } catch {
-    err.textContent = "بيانات الدخول غير صحيحة.";
+  } catch (error) {
+    console.error("Login error:", error);
+    err.textContent = "خطأ: " + (error?.message || JSON.stringify(error));
     btn.disabled = false;
     btn.textContent = "تسجيل الدخول";
   }
