@@ -19,7 +19,7 @@ const CAT_LABEL = { hats: "قبعات", perfumes: "عطور" };
 let sb = null;
 let products = [];
 let editing = null;      // المنتج الذي نعدله (أو null للإضافة)
-let pickedBlob = null;   // الصورة المضغوطة المختارة
+let pickedBlob = null;   // الصورة المضغوطة المختارة من الجالري
 
 function notice(msg) { noticeEl.textContent = msg; noticeEl.hidden = !msg; }
 
@@ -57,7 +57,7 @@ function render() {
     </div>`).join("");
 }
 
-// ---------- ضغط الصورة قبل الرفع ----------
+// ---------- ضغط صورة الجالري قبل الرفع ----------
 async function compressImage(file, max = 900) {
   const bmp = await createImageBitmap(file);
   const scale = Math.min(1, max / Math.max(bmp.width, bmp.height));
@@ -85,7 +85,7 @@ async function removeImage(path) {
   await sb.storage.from(CONFIG.imagesBucket).remove([path]).catch(() => {});
 }
 
-// ---------- نافذة الإضافة/التعديل ----------
+// ---------- فتح/غلق نافذة الإضافة والتعديل ----------
 function openDialog(product = null) {
   editing = product;
   pickedBlob = null;
@@ -115,6 +115,7 @@ form.elements.category.addEventListener("change", () => {
   if (!editing?.image_url && !pickedBlob) imgPreview.src = placeholderFor(form.elements.category.value);
 });
 
+// ---------- اختيار صورة من الجالري (ليست رابط) ----------
 imageInput.addEventListener("change", async () => {
   const file = imageInput.files[0];
   if (!file) return;
