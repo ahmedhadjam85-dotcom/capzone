@@ -1,7 +1,6 @@
 import { Cart } from "./cart.js";
-import { escapeHtml, formatPrice, safeImage, showToast } from "./ui.js";
+import { escapeHtml, formatPrice, showToast } from "./ui.js";
 import { buildWhatsAppUrl, sendOrderEmail } from "./orders.js";
-import { WILAYAS } from "./wilayas.js";
 
 const itemsBox = document.getElementById("itemsBox");
 const form = document.getElementById("orderForm");
@@ -9,12 +8,9 @@ const formError = document.getElementById("formError");
 const submitBtn = document.getElementById("submitBtn");
 const SAVED_KEY = "capzone_customer";
 
-const wilayaSelect = form.elements.wilaya;
-WILAYAS.forEach((w) => wilayaSelect.add(new Option(w, w)));
-
 try {
   const saved = JSON.parse(localStorage.getItem(SAVED_KEY) || "{}");
-  ["firstName", "lastName", "phone", "wilaya", "commune", "address"].forEach((k) => {
+  ["firstName", "lastName", "phone", "wilaya", "commune"].forEach((k) => {
     if (saved[k] && form.elements[k]) form.elements[k].value = saved[k];
   });
 } catch {}
@@ -38,35 +34,21 @@ function renderItems() {
       const name = i.name || "منتج";
       return `
       <div class="item">
-        <img src="${escapeHtml(safeImage(i))}" alt="${escapeHtml(name)}">
-        <div class="item-info">
-          <div class="item-name">${escapeHtml(name)}</div>
-          <div class="item-price">${formatPrice(i.price)} × ${i.qty}</div>
-          <div class="item-sub">${formatPrice(i.price * i.qty)}</div>
-        </div>
-        <div class="item-side">
-          <div class="qty">
-            <button type="button" data-inc="${escapeHtml(i.id)}" aria-label="زيادة">+</button>
-            <span>${i.qty}</span>
-            <button type="button" data-dec="${escapeHtml(i.id)}" aria-label="نقصان">−</button>
-          </div>
+        <span class="item-name">${escapeHtml(name)} × ${i.qty}</span>
+        <span class="item-right">
+          <span class="item-price">${formatPrice(i.price * i.qty)}</span>
           <button type="button" class="item-remove" data-del="${escapeHtml(i.id)}">حذف</button>
-        </div>
+        </span>
       </div>`;
     }).join("") +
     `<div class="total"><span>المجموع</span><span>${formatPrice(Cart.total())}</span></div>`;
 }
 
 itemsBox.addEventListener("click", (e) => {
-  const inc = e.target.closest("[data-inc]");
-  const dec = e.target.closest("[data-dec]");
   const del = e.target.closest("[data-del]");
-  const find = (id) => Cart.items().find((i) => String(i.id) === id);
-
-  if (inc) { const it = find(inc.dataset.inc); if (it) Cart.setQty(it.id, it.qty + 1); }
-  if (dec) { const it = find(dec.dataset.dec); if (it) Cart.setQty(it.id, it.qty - 1); }
-  if (del) { const it = find(del.dataset.del); if (it) Cart.remove(it.id); }
-  if (inc || dec || del) renderItems();
+  if (!del) return;
+  Cart.remove(del.dataset.del);
+  renderItems();
 });
 
 form.addEventListener("input", (e) => e.target.classList.remove("invalid"));
@@ -100,10 +82,9 @@ form.addEventListener("submit", (e) => {
     firstName: f.get("firstName").trim(),
     lastName: f.get("lastName").trim(),
     phone,
-    wilaya: f.get("wilaya"),
+    wilaya: f.get("wilaya").trim(),
     commune: f.get("commune").trim(),
-    address: f.get("address").trim(),
-    notes: f.get("notes").trim(),
+    notes: "",
     items,
     total: Cart.total(),
   };
@@ -120,7 +101,7 @@ form.addEventListener("submit", (e) => {
   try {
     localStorage.setItem(SAVED_KEY, JSON.stringify({
       firstName: order.firstName, lastName: order.lastName, phone: order.phone,
-      wilaya: order.wilaya, commune: order.commune, address: order.address,
+      wilaya: order.wilaya, commune: order.commune,
     }));
   } catch {}
 
