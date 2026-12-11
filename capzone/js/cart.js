@@ -1,5 +1,3 @@
-import { CONFIG } from "./config.js";
-
 const KEY = "capzone_cart";
 
 function read() {
@@ -18,20 +16,18 @@ export const Cart = {
   add(product) {
     const items = read();
     const found = items.find((i) => i.id === product.id);
-    if (found) found.qty = Math.min(found.qty + 1, CONFIG.maxQtyPerItem);
+    if (found) found.qty = Math.min(found.qty + 1, 20);
     else items.push({
       id: product.id,
       name: product.name,
       price: product.price,
       image_url: product.image_url,
-      category: product.category,
       qty: 1,
     });
     save(items);
   },
   setQty(id, qty) {
-    const q = Math.min(qty, CONFIG.maxQtyPerItem);
-    save(read().map((i) => (i.id === id ? { ...i, qty: q } : i)).filter((i) => i.qty > 0));
+    save(read().map((i) => (i.id === id ? { ...i, qty: Math.min(qty, 20) } : i)).filter((i) => i.qty > 0));
   },
   remove(id) { save(read().filter((i) => i.id !== id)); },
   clear() { save([]); },
