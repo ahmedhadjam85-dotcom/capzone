@@ -15,20 +15,19 @@ export function safeImage(p) {
 
 export function productCard(p) {
   return `
-  <article class="card reveal">
-    <div class="card-img"><img src="${escapeHtml(safeImage(p))}" alt="${escapeHtml(p.name)}" loading="lazy" width="300" height="300"></div>
+  <article class="card">
+    <div class="card-img"><img src="${escapeHtml(safeImage(p))}" alt="${escapeHtml(p.name)}" loading="lazy"></div>
     <div class="card-body">
-      <h3 class="card-name">${escapeHtml(p.name)}</h3>
-      <p class="card-desc">${escapeHtml(p.description)}</p>
+      <h3 class="card-name" title="${escapeHtml(p.name)}">${escapeHtml(p.name)}</h3>
       <div class="card-price">${formatPrice(p.price)}</div>
-      <button class="btn btn-red" type="button" data-add="${escapeHtml(p.id)}">أضف إلى طلبي</button>
+      <button class="btn btn-red" type="button" data-add="${escapeHtml(p.id)}">أضف</button>
     </div>
   </article>`;
 }
 
 export function skeletonCards(n = 3) {
   return Array.from({ length: n }, () =>
-    `<div class="skeleton"><div class="sk-img"></div><div class="sk-line"></div><div class="sk-line short"></div></div>`
+    `<div class="skeleton"><div class="sk-img"></div><div class="sk-line"></div></div>`
   ).join("");
 }
 
