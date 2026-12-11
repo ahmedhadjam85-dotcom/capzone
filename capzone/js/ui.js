@@ -1,4 +1,3 @@
-import { CONFIG } from "./config.js";
 import { placeholderFor } from "./placeholders.js";
 
 export function escapeHtml(str = "") {
@@ -6,7 +5,7 @@ export function escapeHtml(str = "") {
 }
 
 export function formatPrice(n) {
-  return `${Number(n).toLocaleString("en-US")} ${CONFIG.currency}`;
+  return `${Number(n).toLocaleString("en-US")} دج`;
 }
 
 export function safeImage(p) {
@@ -33,7 +32,7 @@ export function skeletonCards(n = 3) {
 
 export function showToast(msg) {
   let t = document.querySelector(".toast");
-  if (!t) { t = document.createElement("div"); t.className = "toast"; t.setAttribute("role", "status"); document.body.appendChild(t); }
+  if (!t) { t = document.createElement("div"); t.className = "toast"; document.body.appendChild(t); }
   t.textContent = msg;
   t.classList.add("show");
   clearTimeout(t._h);
