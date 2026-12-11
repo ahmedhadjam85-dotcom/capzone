@@ -2,27 +2,29 @@
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
   <title>CapZone | قبعات وعطور</title>
-  <meta name="description" content="CapZone متجر جزائري للقبعات والعطور. اطلب بسهولة بدون حساب، والدفع عند الاستلام.">
   <meta name="theme-color" content="#0b0b0b">
+  <style>
+    html, body { margin:0; padding:0; width:100vw; max-width:100vw; overflow-x:hidden !important; position:relative; }
+    * { box-sizing: border-box; }
+  </style>
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="css/base.css">
   <link rel="stylesheet" href="css/components.css">
   <link rel="stylesheet" href="css/animations.css">
 </head>
 <body>
-<a href="#hats" class="skip-link">تخطي إلى المنتجات</a>
 
 <header class="site-header">
   <a href="#home" class="brand">Cap<span>Zone</span></a>
-  <nav aria-label="التنقل">
+  <nav>
     <a href="#about">من نحن</a>
     <a href="#hats">القبعات</a>
     <a href="#perfumes">العطور</a>
   </nav>
   <a href="order.html" class="cart-btn" aria-label="طلبي">
-    <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
       <circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/>
       <path d="M2 3h3l2.6 12.4a1 1 0 0 0 1 .8h8.8a1 1 0 0 0 1-.8L20 8H6"/>
     </svg>
@@ -39,138 +41,32 @@
   </section>
 
   <section class="perks">
-    <div class="perk"><div class="perk-icon">🛍️</div><strong>بدون حساب</strong><span>اطلب مباشرة في دقيقة</span></div>
+    <div class="perk"><div class="perk-icon">🛍️</div><strong>بدون حساب</strong><span>اطلب مباشرة</span></div>
     <div class="perk"><div class="perk-icon">💵</div><strong>الدفع عند الاستلام</strong><span>ما تدفع حتى تستلم</span></div>
-    <div class="perk"><div class="perk-icon">✅</div><strong>تأكيد عبر واتساب</strong><span>نتواصل معك مباشرة</span></div>
+    <div class="perk"><div class="perk-icon">✅</div><strong>تأكيد عبر واتساب</strong><span>نتواصل معك</span></div>
   </section>
 
   <section id="about" class="section">
     <h2 class="section-title">من نحن</h2>
-    <p class="about-text">CapZone متجر جزائري متخصص في القبعات والعطور. نختار منتجاتنا بعناية لنقدم لك الجودة بسعر مناسب، والدفع عند الاستلام.</p>
+    <p class="about-text">CapZone متجر جزائري متخصص في القبعات والعطور.</p>
   </section>
 
   <section id="hats" class="section">
     <h2 class="section-title">القبعات</h2>
-    <div id="hatsGrid" class="grid"><p class="muted">جاري التحميل...</p></div>
+    <div id="hatsGrid" class="grid"></div>
   </section>
 
   <section id="perfumes" class="section">
     <h2 class="section-title">العطور</h2>
-    <div id="perfumesGrid" class="grid"><p class="muted">جاري التحميل...</p></div>
+    <div id="perfumesGrid" class="grid"></div>
   </section>
 </main>
 
 <footer class="site-footer">
-  <p>© <span id="year"></span> CapZone. جميع الحقوق محفوظة.</p>
-  <a href="login.html" class="owner-dot" aria-label="دخول صاحب المحل" title="صاحب المحل"></a>
+  <p>© <span id="year"></span> CapZone.</p>
+  <a href="login.html" class="owner-dot" title="صاحب المحل"></a>
 </footer>
 
-<div class="toast" id="toastBox"></div>
-
-<script type="module">
-  const SUPABASE_URL = "https://qucsrkuoettilxljujgb.supabase.co";
-  const SUPABASE_KEY = "sb_publishable_H8j2MtZqqN7EijWdnv8Scg_i3xKRbsp";
-
-  const hatsGrid = document.getElementById("hatsGrid");
-  const perfumesGrid = document.getElementById("perfumesGrid");
-  const cartCount = document.getElementById("cartCount");
-  const toastBox = document.getElementById("toastBox");
-
-  document.getElementById("year").textContent = new Date().getFullYear();
-
-  function esc(s = "") { return String(s).replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c])); }
-  function price(n) { return Number(n).toLocaleString("en-US") + " دج"; }
-  function placeholderImg(category) {
-    const color = category === "perfumes" ? "#8a0400" : "#e10600";
-    const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 300"><rect width="300" height="300" fill="#141414"/><rect x="100" y="100" width="100" height="100" rx="14" fill="${color}"/><text x="150" y="270" text-anchor="middle" font-size="16" fill="#666" font-family="Arial">صورة مؤقتة</text></svg>`;
-    return "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
-  }
-  function safeImg(p) { return p.image_url || placeholderImg(p.category); }
-
-  function showToast(msg) {
-    toastBox.textContent = msg;
-    toastBox.classList.add("show");
-    clearTimeout(toastBox._h);
-    toastBox._h = setTimeout(() => toastBox.classList.remove("show"), 1900);
-  }
-
-  // ---------- السلة (localStorage) ----------
-  const CART_KEY = "capzone_cart";
-  function readCart() {
-    try { const v = JSON.parse(localStorage.getItem(CART_KEY)); return Array.isArray(v) ? v : []; }
-    catch { return []; }
-  }
-  function saveCart(items) {
-    try { localStorage.setItem(CART_KEY, JSON.stringify(items)); } catch {}
-    updateBadge();
-  }
-  function addToCart(product) {
-    const items = readCart();
-    const found = items.find((i) => i.id === product.id);
-    if (found) found.qty = Math.min(found.qty + 1, 20);
-    else items.push({ id: product.id, name: product.name, price: product.price, image_url: product.image_url, qty: 1 });
-    saveCart(items);
-  }
-  function cartCountVal() { return readCart().reduce((n, i) => n + i.qty, 0); }
-  function updateBadge() {
-    const n = cartCountVal();
-    cartCount.textContent = n;
-    cartCount.hidden = n === 0;
-    if (n > 0) {
-      cartCount.classList.remove("bump");
-      void cartCount.offsetWidth;
-      cartCount.classList.add("bump");
-    }
-  }
-  updateBadge();
-
-  // ---------- بطاقة المنتج ----------
-  function productCard(p) {
-    return `
-    <article class="card">
-      <div class="card-img"><img src="${esc(safeImg(p))}" alt="${esc(p.name)}" loading="lazy"></div>
-      <div class="card-body">
-        <h3 class="card-name">${esc(p.name)}</h3>
-        <p class="card-desc">${esc(p.description || "")}</p>
-        <div class="card-price">${price(p.price)}</div>
-        <button class="btn btn-red" type="button" data-add="${esc(p.id)}">أضف إلى طلبي</button>
-      </div>
-    </article>`;
-  }
-
-  document.addEventListener("click", (e) => {
-    const btn = e.target.closest("[data-add]");
-    if (!btn) return;
-    const product = window.__products?.find((p) => String(p.id) === btn.dataset.add);
-    if (product) { addToCart(product); showToast("تمت الإضافة إلى طلبك ✓"); }
-  });
-
-  // ---------- جلب المنتجات من Supabase ----------
-  (async function init() {
-    try {
-      const { createClient } = await import("https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm");
-      const sb = createClient(SUPABASE_URL, SUPABASE_KEY);
-
-      const { data, error } = await sb
-        .from("products")
-        .select("id,name,description,price,image_url,category,is_available")
-        .eq("is_available", true)
-        .order("created_at", { ascending: false });
-
-      if (error) throw error;
-
-      window.__products = data || [];
-      const hats = window.__products.filter((p) => p.category === "hats");
-      const perfumes = window.__products.filter((p) => p.category === "perfumes");
-
-      hatsGrid.innerHTML = hats.length ? hats.map(productCard).join("") : '<p class="muted">لا توجد منتجات حالياً.</p>';
-      perfumesGrid.innerHTML = perfumes.length ? perfumes.map(productCard).join("") : '<p class="muted">لا توجد منتجات حالياً.</p>';
-    } catch (e) {
-      const msg = '<p class="muted">تعذر تحميل المنتجات: ' + esc(e?.message || String(e)) + '</p>';
-      hatsGrid.innerHTML = msg;
-      perfumesGrid.innerHTML = msg;
-    }
-  })();
-</script>
+<script type="module" src="js/main.js"></script>
 </body>
 </html>
