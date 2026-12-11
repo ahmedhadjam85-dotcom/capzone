@@ -6,9 +6,13 @@
   --red-dark: #b30500;
   --white: #ffffff;
   --muted: #9a9a9a;
-  --radius: 14px;
+  --radius: 12px;
 }
 * { box-sizing: border-box; margin: 0; padding: 0; }
+html, body {
+  max-width: 100%;
+  overflow-x: hidden; /* يمنع أي عنصر زائد من توسيع الصفحة أفقياً */
+}
 html { scroll-behavior: smooth; scroll-padding-top: 70px; }
 body {
   background: var(--black); color: var(--white);
@@ -17,7 +21,7 @@ body {
 }
 a { color: inherit; text-decoration: none; }
 img { max-width: 100%; display: block; }
-button, input, select, textarea { font: inherit; color: inherit; }
+button, input, select, textarea { font: inherit; color: inherit; max-width: 100%; }
 :focus-visible { outline: 2px solid var(--red); outline-offset: 2px; }
 
 .skip-link {
@@ -26,8 +30,8 @@ button, input, select, textarea { font: inherit; color: inherit; }
 }
 .skip-link:focus { top: 10px; }
 
-.section { max-width: 1100px; margin: 0 auto; padding: 48px 16px; }
-.section-title { font-size: 1.6rem; margin-bottom: 20px; position: relative; display: inline-block; }
+.section { max-width: 1100px; margin: 0 auto; padding: 40px 14px; }
+.section-title { font-size: 1.5rem; margin-bottom: 18px; position: relative; display: inline-block; }
 .section-title::after {
   content: ""; display: block; height: 4px; width: 60%;
   background: var(--red); margin-top: 6px; border-radius: 4px;
@@ -36,13 +40,13 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .muted { color: var(--muted); }
 .small { font-size: .8rem; }
 
-/* شبكة بطاقات أصغر، تجي أكثر من بطاقة بجنب بعضها حتى على الهاتف */
+/* شبكة صغيرة تحمل أكثر عدد ممكن من المنتجات بجنب بعض */
 .grid {
   display: grid;
-  gap: 10px;
-  grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+  gap: 8px;
+  grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
 }
-@media (max-width: 400px) {
-  .grid { grid-template-columns: repeat(2, 1fr); }
+@media (max-width: 480px) {
+  .grid { grid-template-columns: repeat(3, 1fr); }
 }
 .empty-msg { color: var(--muted); grid-column: 1 / -1; padding: 16px 0; }
