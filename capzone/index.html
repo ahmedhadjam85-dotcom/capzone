@@ -53,12 +53,12 @@
 
   <section id="hats" class="section">
     <h2 class="section-title">القبعات</h2>
-    <div id="hatsGrid" class="grid"></div>
+    <div id="hatsGrid" class="grid"><p class="muted">جاري التحميل...</p></div>
   </section>
 
   <section id="perfumes" class="section">
     <h2 class="section-title">العطور</h2>
-    <div id="perfumesGrid" class="grid"></div>
+    <div id="perfumesGrid" class="grid"><p class="muted">جاري التحميل...</p></div>
   </section>
 </main>
 
@@ -67,6 +67,107 @@
   <a href="login.html" class="owner-dot" title="صاحب المحل"></a>
 </footer>
 
-<script type="module" src="js/main.js"></script>
+<div class="toast" id="toastBox"></div>
+
+<script type="module">
+  const SUPABASE_URL = "https://qucsrkuoettilxljujgb.supabase.co";
+  const SUPABASE_KEY = "sb_publishable_H8j2MtZqqN7EijWdnv8Scg_i3xKRbsp";
+  const CART_KEY = "capzone_cart";
+
+  const hatsGrid = document.getElementById("hatsGrid");
+  const perfumesGrid = document.getElementById("perfumesGrid");
+  const cartCount = document.getElementById("cartCount");
+  const toastBox = document.getElementById("toastBox");
+
+  const yearEl = document.getElementById("year");
+  if (yearEl) yearEl.textContent = new Date().getFullYear();
+
+  function esc(s = "") { return String(s).replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c])); }
+  function price(n) { return Number(n).toLocaleString("en-US") + " دج"; }
+  function placeholderImg(category) {
+    const color = category === "perfumes" ? "#8a0400" : "#e10600";
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 300"><rect width="300" height="300" fill="#141414"/><rect x="100" y="100" width="100" height="100" rx="14" fill="${color}"/></svg>`;
+    return "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
+  }
+  function safeImg(p) { return p.image_url || placeholderImg(p.category); }
+
+  function showToast(msg) {
+    toastBox.textContent = msg;
+    toastBox.classList.add("show");
+    clearTimeout(toastBox._h);
+    toastBox._h = setTimeout(() => toastBox.classList.remove("show"), 1900);
+  }
+
+  // ---------- السلة: نفس المفتاح والشكل اللي يقرأه order.js ----------
+  function readCart() {
+    try { const v = JSON.parse(localStorage.getItem(CART_KEY)); return Array.isArray(v) ? v : []; }
+    catch { return []; }
+  }
+  function saveCart(items) {
+    try { localStorage.setItem(CART_KEY, JSON.stringify(items)); } catch {}
+    updateBadge();
+  }
+  function addToCart(product) {
+    const items = readCart();
+    const found = items.find((i) => i.id === product.id);
+    if (found) found.qty = Math.min(found.qty + 1, 20);
+    else items.push({ id: product.id, name: product.name, price: product.price, image_url: product.image_url, qty: 1 });
+    saveCart(items);
+  }
+  function cartCountVal() { return readCart().reduce((n, i) => n + i.qty, 0); }
+  function updateBadge() {
+    const n = cartCountVal();
+    cartCount.textContent = n;
+    cartCount.hidden = n === 0;
+  }
+  updateBadge();
+
+  function productCard(p) {
+    return `
+    <article class="card">
+      <div class="card-img"><img src="${esc(safeImg(p))}" alt="${esc(p.name)}" loading="lazy"></div>
+      <div class="card-body">
+        <h3 class="card-name" title="${esc(p.name)}">${esc(p.name)}</h3>
+        <div class="card-price">${price(p.price)}</div>
+        <button class="btn btn-red" type="button" data-add="${esc(p.id)}">أضف</button>
+      </div>
+    </article>`;
+  }
+
+  let allProducts = [];
+
+  document.addEventListener("click", (e) => {
+    const btn = e.target.closest("[data-add]");
+    if (!btn) return;
+    const product = allProducts.find((p) => String(p.id) === btn.dataset.add);
+    if (product) { addToCart(product); showToast("تمت الإضافة إلى طلبك ✓"); }
+  });
+
+  (async function init() {
+    try {
+      const { createClient } = await import("https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm");
+      const sb = createClient(SUPABASE_URL, SUPABASE_KEY);
+
+      const { data, error } = await sb
+        .from("products")
+        .select("id,name,description,price,image_url,category,is_available")
+        .eq("is_available", true)
+        .order("created_at", { ascending: false });
+
+      if (error) throw error;
+
+      allProducts = data || [];
+      const hats = allProducts.filter((p) => p.category === "hats");
+      const perfumes = allProducts.filter((p) => p.category === "perfumes");
+
+      hatsGrid.innerHTML = hats.length ? hats.map(productCard).join("") : '<p class="muted">لا توجد منتجات حالياً.</p>';
+      perfumesGrid.innerHTML = perfumes.length ? perfumes.map(productCard).join("") : '<p class="muted">لا توجد منتجات حالياً.</p>';
+    } catch (e) {
+      const msg = '<p class="muted">تعذر تحميل المنتجات: ' + esc(e?.message || String(e)) + '</p>';
+      hatsGrid.innerHTML = msg;
+      perfumesGrid.innerHTML = msg;
+    }
+  })();
+</script>
 </body>
 </html>
