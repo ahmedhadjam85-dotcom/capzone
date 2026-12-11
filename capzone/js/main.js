@@ -19,20 +19,12 @@ function updateBadge(animate = true) {
   }
 }
 
-function observeReveals() {
-  const io = new IntersectionObserver((entries) => {
-    entries.forEach((e) => { if (e.isIntersecting) { e.target.classList.add("visible"); io.unobserve(e.target); } });
-  }, { threshold: 0.12 });
-  document.querySelectorAll(".reveal:not(.visible)").forEach((el) => io.observe(el));
-}
-
 function render() {
   const empty = '<p class="empty-msg">لا توجد منتجات حالياً.</p>';
   const hats = products.filter((p) => p.category === "hats");
   const perfumes = products.filter((p) => p.category === "perfumes");
   hatsGrid.innerHTML = hats.map(productCard).join("") || empty;
   perfumesGrid.innerHTML = perfumes.map(productCard).join("") || empty;
-  observeReveals();
 }
 
 document.addEventListener("click", (e) => {
@@ -44,13 +36,13 @@ document.addEventListener("click", (e) => {
 
 window.addEventListener("cart:changed", () => updateBadge(true));
 
-document.getElementById("year").textContent = new Date().getFullYear();
+const yearEl = document.getElementById("year");
+if (yearEl) yearEl.textContent = new Date().getFullYear();
 
 (async function init() {
   hatsGrid.innerHTML = skeletonCards(3);
   perfumesGrid.innerHTML = skeletonCards(3);
   updateBadge(false);
-  observeReveals();
   try {
     products = await getProducts();
     render();
