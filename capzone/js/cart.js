@@ -9,7 +9,7 @@ function read() {
   } catch { return []; }
 }
 function save(items) {
-  try { localStorage.setItem(KEY, JSON.stringify(items)); } catch { /* التخزين ممنوع */ }
+  try { localStorage.setItem(KEY, JSON.stringify(items)); } catch {}
   window.dispatchEvent(new Event("cart:changed"));
 }
 
@@ -19,7 +19,14 @@ export const Cart = {
     const items = read();
     const found = items.find((i) => i.id === product.id);
     if (found) found.qty = Math.min(found.qty + 1, CONFIG.maxQtyPerItem);
-    else items.push({ id: product.id, name: product.name, price: product.price, image_url: product.image_url, qty: 1 });
+    else items.push({
+      id: product.id,
+      name: product.name,
+      price: product.price,
+      image_url: product.image_url,
+      category: product.category,
+      qty: 1,
+    });
     save(items);
   },
   setQty(id, qty) {
