@@ -9,17 +9,15 @@ const formError = document.getElementById("formError");
 const submitBtn = document.getElementById("submitBtn");
 const SAVED_KEY = "capzone_customer";
 
-// ملء قائمة الولايات
 const wilayaSelect = form.elements.wilaya;
 WILAYAS.forEach((w) => wilayaSelect.add(new Option(w, w)));
 
-// استرجاع آخر معلومات كتبها الزبون (في جهازه فقط)
 try {
   const saved = JSON.parse(localStorage.getItem(SAVED_KEY) || "{}");
   ["firstName", "lastName", "phone", "wilaya", "commune", "address"].forEach((k) => {
     if (saved[k] && form.elements[k]) form.elements[k].value = saved[k];
   });
-} catch { /* تجاهل */ }
+} catch {}
 
 function renderItems() {
   const items = Cart.items();
@@ -36,11 +34,13 @@ function renderItems() {
 
   form.style.display = "";
   itemsBox.innerHTML =
-    items.map((i) => `
+    items.map((i) => {
+      const name = i.name || "منتج";
+      return `
       <div class="item">
-        <img src="${escapeHtml(safeImage(i))}" alt="${escapeHtml(i.name)}">
-        <div>
-          <div class="item-name">${escapeHtml(i.name)}</div>
+        <img src="${escapeHtml(safeImage(i))}" alt="${escapeHtml(name)}">
+        <div class="item-info">
+          <div class="item-name">${escapeHtml(name)}</div>
           <div class="item-price">${formatPrice(i.price)} × ${i.qty}</div>
           <div class="item-sub">${formatPrice(i.price * i.qty)}</div>
         </div>
@@ -52,7 +52,8 @@ function renderItems() {
           </div>
           <button type="button" class="item-remove" data-del="${escapeHtml(i.id)}">حذف</button>
         </div>
-      </div>`).join("") +
+      </div>`;
+    }).join("") +
     `<div class="total"><span>المجموع</span><span>${formatPrice(Cart.total())}</span></div>`;
 }
 
@@ -75,7 +76,7 @@ form.addEventListener("submit", (e) => {
   formError.textContent = "";
 
   const f = new FormData(form);
-  if (f.get("website")) return; // بوت
+  if (f.get("website")) return;
 
   let ok = true;
   form.querySelectorAll("[required]").forEach((el) => {
@@ -121,9 +122,8 @@ form.addEventListener("submit", (e) => {
       firstName: order.firstName, lastName: order.lastName, phone: order.phone,
       wilaya: order.wilaya, commune: order.commune, address: order.address,
     }));
-  } catch { /* تجاهل */ }
+  } catch {}
 
-  // الإيميل ما يوقفش الطلب إذا فشل
   Promise.resolve(sendOrderEmail(order)).catch((err) => console.warn("Email failed:", err));
 
   Cart.clear();
