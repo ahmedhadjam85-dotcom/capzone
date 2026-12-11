@@ -8,11 +8,20 @@
   --muted: #9a9a9a;
   --radius: 12px;
 }
-* { box-sizing: border-box; margin: 0; padding: 0; }
+
 html, body {
+  width: 100%;
   max-width: 100%;
-  overflow-x: hidden; /* يمنع أي عنصر زائد من توسيع الصفحة أفقياً */
+  overflow-x: hidden;
+  margin: 0;
+  padding: 0;
 }
+
+* {
+  box-sizing: border-box;
+  max-width: 100%;
+}
+
 html { scroll-behavior: smooth; scroll-padding-top: 70px; }
 body {
   background: var(--black); color: var(--white);
@@ -21,7 +30,7 @@ body {
 }
 a { color: inherit; text-decoration: none; }
 img { max-width: 100%; display: block; }
-button, input, select, textarea { font: inherit; color: inherit; max-width: 100%; }
+button, input, select, textarea { font: inherit; color: inherit; }
 :focus-visible { outline: 2px solid var(--red); outline-offset: 2px; }
 
 .skip-link {
@@ -40,7 +49,6 @@ button, input, select, textarea { font: inherit; color: inherit; max-width: 100%
 .muted { color: var(--muted); }
 .small { font-size: .8rem; }
 
-/* شبكة صغيرة تحمل أكثر عدد ممكن من المنتجات بجنب بعض */
 .grid {
   display: grid;
   gap: 8px;
