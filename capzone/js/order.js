@@ -20,10 +20,10 @@ function renderItems() {
 
   if (items.length === 0) {
     itemsBox.innerHTML = `
-      <div class="empty">
+      <li class="empty" style="display:block;border:none;">
         <p>ما اخترت حتى منتج بعد.</p>
         <a href="index.html" class="btn btn-red">تصفح المنتجات</a>
-      </div>`;
+      </li>`;
     form.style.display = "none";
     return;
   }
@@ -33,15 +33,15 @@ function renderItems() {
     items.map((i) => {
       const name = i.name || "منتج";
       return `
-      <div class="item">
-        <span class="item-name">${escapeHtml(name)} × ${i.qty}</span>
-        <span class="item-right">
-          <span class="item-price">${formatPrice(i.price * i.qty)}</span>
-          <button type="button" class="item-remove" data-del="${escapeHtml(i.id)}">حذف</button>
+      <li>
+        <span class="name">${escapeHtml(name)} × ${i.qty}</span>
+        <span class="right">
+          <span class="price">${formatPrice(i.price * i.qty)}</span>
+          <button type="button" class="del" data-del="${escapeHtml(i.id)}">حذف</button>
         </span>
-      </div>`;
+      </li>`;
     }).join("") +
-    `<div class="total"><span>المجموع</span><span>${formatPrice(Cart.total())}</span></div>`;
+    `<li class="total-row"><span>المجموع الكلي</span><span class="price">${formatPrice(Cart.total())}</span></li>`;
 }
 
 itemsBox.addEventListener("click", (e) => {
