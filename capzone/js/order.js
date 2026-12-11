@@ -20,36 +20,32 @@ function renderItems() {
 
   if (items.length === 0) {
     itemsBox.innerHTML = `
-      <li class="empty" style="display:block;border:none;">
+      <div class="empty">
         <p>ما اخترت حتى منتج بعد.</p>
         <a href="index.html" class="btn btn-red">تصفح المنتجات</a>
-      </li>`;
+      </div>`;
     form.style.display = "none";
     return;
   }
 
   form.style.display = "";
-  itemsBox.innerHTML =
-    items.map((i) => {
-      const name = i.name || "منتج";
-      return `
-      <li>
-        <span class="name">${escapeHtml(name)} × ${i.qty}</span>
-        <span class="right">
-          <span class="price">${formatPrice(i.price * i.qty)}</span>
-          <button type="button" class="del" data-del="${escapeHtml(i.id)}">حذف</button>
-        </span>
-      </li>`;
-    }).join("") +
-    `<li class="total-row"><span>المجموع الكلي</span><span class="price">${formatPrice(Cart.total())}</span></li>`;
-}
 
-itemsBox.addEventListener("click", (e) => {
-  const del = e.target.closest("[data-del]");
-  if (!del) return;
-  Cart.remove(del.dataset.del);
-  renderItems();
-});
+  // كل أسماء المنتجات مفصولة بفاصلة، في سطر واحد
+  const namesLine = items
+    .map((i) => `${i.name || "منتج"}${i.qty > 1 ? ` ×${i.qty}` : ""}`)
+    .join("، ");
+
+  itemsBox.innerHTML = `
+    <div class="row">
+      <span class="label">الطلب</span>
+      <span class="value">${escapeHtml(namesLine)}</span>
+    </div>
+    <div class="row total-row">
+      <span class="label">المجموع الكلي</span>
+      <span class="value">${formatPrice(Cart.total())}</span>
+    </div>
+  `;
+}
 
 form.addEventListener("input", (e) => e.target.classList.remove("invalid"));
 
