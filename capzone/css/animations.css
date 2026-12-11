@@ -8,11 +8,8 @@
 .hero-sub   { animation: fadeUp .8s ease .35s both; }
 .hero .btn  { animation: fadeUp .8s ease .5s both; }
 
-.reveal { opacity: 0; transform: translateY(28px); transition: opacity .7s ease, transform .7s ease; }
-.reveal.visible { opacity: 1; transform: none; }
-
-.card { transition: transform .25s, border-color .25s, box-shadow .25s, opacity .7s ease; }
-.card:hover { transform: translateY(-6px); border-color: var(--red); box-shadow: 0 12px 28px rgba(225,6,0,.18); }
+.card { transition: transform .25s, border-color .25s, box-shadow .25s; }
+.card:hover { transform: translateY(-4px); border-color: var(--red); box-shadow: 0 10px 22px rgba(225,6,0,.18); }
 .card:hover .card-img img { transform: scale(1.07); }
 
 .cart-count.bump { animation: pop .35s ease; }
@@ -20,5 +17,4 @@
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
-  .reveal { opacity: 1; transform: none; }
 }
