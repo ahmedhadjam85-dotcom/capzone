@@ -8,15 +8,10 @@ const cartCount = document.getElementById("cartCount");
 
 let products = [];
 
-function updateBadge(animate = true) {
+function updateBadge() {
   const n = Cart.count();
   cartCount.textContent = n;
   cartCount.hidden = n === 0;
-  if (animate && n > 0) {
-    cartCount.classList.remove("bump");
-    void cartCount.offsetWidth;
-    cartCount.classList.add("bump");
-  }
 }
 
 function render() {
@@ -34,7 +29,7 @@ document.addEventListener("click", (e) => {
   if (product) { Cart.add(product); showToast("تمت الإضافة إلى طلبك ✓"); }
 });
 
-window.addEventListener("cart:changed", () => updateBadge(true));
+window.addEventListener("cart:changed", updateBadge);
 
 const yearEl = document.getElementById("year");
 if (yearEl) yearEl.textContent = new Date().getFullYear();
@@ -42,7 +37,7 @@ if (yearEl) yearEl.textContent = new Date().getFullYear();
 (async function init() {
   hatsGrid.innerHTML = skeletonCards(3);
   perfumesGrid.innerHTML = skeletonCards(3);
-  updateBadge(false);
+  updateBadge();
   try {
     products = await getProducts();
     render();
