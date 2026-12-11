@@ -6,16 +6,11 @@
   <title>طلبي | CapZone</title>
   <meta name="theme-color" content="#0b0b0b">
   <meta name="robots" content="noindex">
-  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
   <style>
-    html, body {
-      margin: 0; padding: 0;
-      width: 100vw; max-width: 100vw;
-      overflow-x: hidden !important;
-      position: relative;
-    }
+    html, body { margin:0; padding:0; width:100vw; max-width:100vw; overflow-x:hidden !important; position:relative; }
     * { box-sizing: border-box; }
   </style>
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="css/base.css">
   <link rel="stylesheet" href="css/components.css">
   <link rel="stylesheet" href="css/order.css">
@@ -61,6 +56,133 @@
   </form>
 </main>
 
-<script type="module" src="js/order.js"></script>
+<script>
+  const WHATSAPP_NUMBER = ""; // ضع رقم واتساب المتجر هنا، مثال: 2136XXXXXXXX
+  const CART_KEY = "capzone_cart";
+  const SAVED_KEY = "capzone_customer";
+
+  const itemsBox = document.getElementById("itemsBox");
+  const form = document.getElementById("orderForm");
+  const formError = document.getElementById("formError");
+  const submitBtn = document.getElementById("submitBtn");
+
+  function esc(s) {
+    return String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
+  }
+  function price(n) { return Number(n).toLocaleString("en-US") + " دج"; }
+
+  function readCart() {
+    try {
+      const v = JSON.parse(localStorage.getItem(CART_KEY));
+      return Array.isArray(v) ? v : [];
+    } catch (e) { return []; }
+  }
+  function saveCart(items) {
+    try { localStorage.setItem(CART_KEY, JSON.stringify(items)); } catch (e) {}
+  }
+  function cartTotal(items) {
+    return items.reduce((s, i) => s + (Number(i.qty) || 0) * (Number(i.price) || 0), 0);
+  }
+
+  // استرجاع آخر معلومات الزبون
+  try {
+    const saved = JSON.parse(localStorage.getItem(SAVED_KEY) || "{}");
+    ["firstName", "lastName", "phone", "wilaya", "commune"].forEach((k) => {
+      if (saved[k] && form.elements[k]) form.elements[k].value = saved[k];
+    });
+  } catch (e) {}
+
+  function renderItems() {
+    const items = readCart();
+
+    if (!items.length) {
+      itemsBox.innerHTML =
+        '<div class="empty"><p>ما اخترت حتى منتج بعد.</p>' +
+        '<a href="index.html" class="btn btn-red">تصفح المنتجات</a></div>';
+      form.style.display = "none";
+      return;
+    }
+
+    form.style.display = "";
+
+    const namesLine = items
+      .map((i) => {
+        const nm = i.name ? String(i.name) : "منتج";
+        return i.qty > 1 ? (nm + " ×" + i.qty) : nm;
+      })
+      .join("، ");
+
+    itemsBox.innerHTML =
+      '<div class="row">' +
+        '<span class="label">الطلب</span>' +
+        '<span class="value">' + esc(namesLine) + '</span>' +
+      '</div>' +
+      '<div class="row total-row">' +
+        '<span class="label">المجموع الكلي</span>' +
+        '<span class="value">' + esc(price(cartTotal(items))) + '</span>' +
+      '</div>';
+  }
+
+  form.addEventListener("input", (e) => e.target.classList.remove("invalid"));
+
+  form.addEventListener("submit", (e) => {
+    e.preventDefault();
+    formError.textContent = "";
+
+    const f = new FormData(form);
+    if (f.get("website")) return;
+
+    let ok = true;
+    form.querySelectorAll("[required]").forEach((el) => {
+      const bad = !el.value.trim();
+      el.classList.toggle("invalid", bad);
+      if (bad) ok = false;
+    });
+    if (!ok) { formError.textContent = "عبّي كل الخانات المطلوبة."; return; }
+
+    const phone = String(f.get("phone")).replace(/[\s.\-]/g, "");
+    if (!/^(\+?213|0)[5-7]\d{8}$/.test(phone)) {
+      form.elements.phone.classList.add("invalid");
+      formError.textContent = "رقم الهاتف غير صحيح (مثال: 0550123456).";
+      return;
+    }
+
+    const items = readCart();
+    if (!items.length) { formError.textContent = "طلبك فارغ."; return; }
+
+    const firstName = f.get("firstName").trim();
+    const lastName = f.get("lastName").trim();
+    const wilaya = f.get("wilaya").trim();
+    const commune = f.get("commune").trim();
+    const total = cartTotal(items);
+
+    if (!WHATSAPP_NUMBER) {
+      formError.textContent = "رقم واتساب المتجر لم يُضف بعد.";
+      return;
+    }
+
+    const lines = items.map((i) => "• " + (i.name || "منتج") + " × " + i.qty + " = " + price(i.qty * i.price));
+    const text = [
+      "طلب جديد من CapZone 🛒", "",
+      "الاسم: " + firstName + " " + lastName,
+      "الهاتف: " + phone,
+      "الولاية: " + wilaya,
+      "البلدية: " + commune,
+      "", "الطلب:", ...lines, "",
+      "المجموع: " + price(total),
+      "الدفع: عند الاستلام",
+    ].join("\n");
+
+    try {
+      localStorage.setItem(SAVED_KEY, JSON.stringify({ firstName, lastName, phone, wilaya, commune }));
+    } catch (e) {}
+
+    saveCart([]);
+    const waUrl = "https://wa.me/" + WHATSAPP_NUMBER + "?text=" + encodeURIComponent(text);
+    window.location.href = waUrl;
+  });
+
+  renderItems();
+</script>
 </body>
 </html>
