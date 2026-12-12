@@ -57,6 +57,7 @@
 </main>
 
 <script>
+  const WHATSAPP_NUMBER = "213784154828";
   const CART_KEY = "capzone_cart";
   const SAVED_KEY = "capzone_customer";
 
@@ -148,22 +149,31 @@
     const items = readCart();
     if (!items.length) { formError.textContent = "طلبك فارغ."; return; }
 
-    const order = {
-      firstName: f.get("firstName").trim(),
-      lastName: f.get("lastName").trim(),
-      phone: phone,
-      wilaya: f.get("wilaya").trim(),
-      commune: f.get("commune").trim(),
-      items: items,
-      total: cartTotal(items),
-    };
+    const firstName = f.get("firstName").trim();
+    const lastName = f.get("lastName").trim();
+    const wilaya = f.get("wilaya").trim();
+    const commune = f.get("commune").trim();
+    const total = cartTotal(items);
 
     try {
-      localStorage.setItem(SAVED_KEY, JSON.stringify({
-        firstName: order.firstName, lastName: order.lastName, phone: order.phone,
-        wilaya: order.wilaya, commune: order.commune,
-      }));
+      localStorage.setItem(SAVED_KEY, JSON.stringify({ firstName, lastName, phone, wilaya, commune }));
     } catch (e) {}
+
+    const lines = items.map((i) => "• " + (i.name || "منتج") + " × " + i.qty + " = " + price(i.qty * i.price));
+    const text = [
+      "طلب جديد من CapZone 🛒", "",
+      "الاسم: " + firstName + " " + lastName,
+      "الهاتف: " + phone,
+      "الولاية: " + wilaya,
+      "البلدية: " + commune,
+      "", "الطلب:", ...lines, "",
+      "المجموع: " + price(total),
+      "سوف نتصل بكم للتأكيد",
+    ].join("\n");
+
+    saveCart([]);
+    const waUrl = "https://wa.me/" + WHATSAPP_NUMBER + "?text=" + encodeURIComponent(text);
+    window.location.href = waUrl;
   });
 
   renderItems();
